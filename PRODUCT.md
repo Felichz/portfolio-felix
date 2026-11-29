@@ -18,11 +18,11 @@ Secondary: senior engineers and design engineers doing the technical screen. The
 
 ## Product Purpose
 
-The personal site of Felix Andersson, Senior Frontend Engineer (Montevideo, Uruguay). It exists to get him interviews for senior frontend roles on serious products. Success: a visitor leaves convinced he can build professional UI for a professional product, and knows how to reach him.
+The personal site of Felix Andersson, Senior Fullstack Engineer (Montevideo, Uruguay). It exists to get him interviews for senior fullstack roles on serious products. Success: a visitor leaves convinced he can build a professional product end to end, from the UI to the services behind it, and knows how to reach him.
 
 ## Positioning
 
-Five years inside Cisco's Magnetic design system and the Meraki Dashboard (component library used across Cisco products, data tables with 100k+ rows kept at 60 FPS, AI review tooling that the team still runs), plus a 2026 run of independent products shipped end to end, each with its own written product brief, design system, and architecture decisions. The claim no neighbor can copy: the same person maintains enterprise component infrastructure and ships complete, opinionated products alone.
+Five years inside Cisco's Magnetic design system and the Meraki Dashboard (component library used across Cisco products, data tables with 100k+ rows kept at 60 FPS, AI review tooling that the team still runs), the whole stack at Clayful since October 2026 (Rails and Node services, auth, integrations, a Capacitor app), plus a 2026 run of independent products shipped end to end, each with its own written product brief, design system, and architecture decisions. The claim no neighbor can copy: the same person maintains enterprise component infrastructure and ships complete, opinionated products alone.
 
 ## Operating Context
 
@@ -31,7 +31,7 @@ Visitors come with a job description in mind and compare several candidates in t
 ## Capabilities and Constraints
 
 - Language: English only (user's choice).
-- Title: "Senior Frontend Engineer" (user's choice). Do not inflate to Staff, lead, or fullstack.
+- Title: "Senior Fullstack Engineer" (since 2026-11-04, with the Clayful role). Do not inflate to Staff or lead.
 - Cisco AI tooling may be described publicly with technical detail (user approved), without code or sensitive internal names beyond "Magnetic" and "Meraki Dashboard".
 - Employment is through Vairix (contractor) for Cisco and Device Magic; state it plainly.
 - Several public projects have Spanish UIs (KnowGraph, KatArch, PlaySync). Screenshots will show Spanish; copy should say so where relevant.
