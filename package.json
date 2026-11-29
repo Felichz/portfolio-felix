@@ -9,7 +9,6 @@
     "preview": "astro preview",
     "check": "astro check",
     "perf:gate": "node scripts/perf/check.mjs --gate --throttle",
-    "coord": "node scripts/coord/coord.mjs",
     "deploy": "npm run build && npx wrangler deploy",
     "deploy:staging": "npm run build && npx wrangler deploy --env staging"
   },

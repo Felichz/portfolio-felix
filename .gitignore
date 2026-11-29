@@ -15,3 +15,9 @@ scripts/perf/out/
 
 # Wrangler local state
 .wrangler/
+
+# Working files that stay on this machine
+CLAUDE.md
+AGENTS.md
+.impeccable/
+scripts/coord/
