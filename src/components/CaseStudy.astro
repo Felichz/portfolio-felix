@@ -39,7 +39,7 @@ const panels: PanelLink[] = [
 ];
 ---
 
-<Base title={title ?? `${p.name}, case study · Felix Andersson`} description={description ?? p.tagline} panels={panels} start={start}>
+<Base title={title ?? `${p.name}, case study · Felix Andersson`} description={description ?? p.tagline} image={`/og/${p.id}.png`} panels={panels} start={start}>
   <!-- Overview -->
   <section id="overview" class="panel cs" data-label="Overview" tabindex="-1" data-accent style={accent} aria-labelledby="cs-name" data-cs={p.id}>
     <div class="panel-inner ov">
