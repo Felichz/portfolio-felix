@@ -223,7 +223,7 @@ export const projects: Project[] = [
     source: 'https://github.com/Felichz/PlaySync',
     role: 'Solo: product, design, frontend and realtime server',
     stack: ['React 19', 'TypeScript', 'Vite', 'Node (node:http + ws)', 'YouTube IFrame API', 'PWA with Workbox', 'Render'],
-    scale: ['~8,300 lines', 'One process, no database', '18-check two-client smoke test'],
+    scale: ['~8,300 lines', 'One process, no database', '20-check two-client smoke test'],
     story: [
       'Everyone’s play, pause and seek stay locked while you chat, react and queue up the next video. The video never touches the server: each client streams straight from YouTube, and only small sync and chat messages go through the room.',
       'The server owns the clock. It stores a position and when it last changed, and clients estimate server time NTP-style, discarding samples from throttled background tabs. A reconcile loop only seeks when drift passes 1.5 seconds, and waits 2.5 seconds after a local action so the player never fights its own echo.',
@@ -330,13 +330,13 @@ export const projects: Project[] = [
     year: '2026',
     tagline:
       'A bus companion for Montevideo: it plans the trip, follows the bus you are waiting for, and walks you through each step until you get off.',
-    proof: '53 tests, five recorded demo trips, Android and web, Spanish and English',
+    proof: '118 tests, five recorded demo trips, Android and web, Spanish and English',
     live: 'https://bondiuy.medanolabs.com/',
     liveNote: 'The demo replays five trips recorded from the trip planner, so it needs no GPS and no server. Time can be sped up to 30x.',
     source: 'https://github.com/Felichz/bondi-uy',
     role: 'Solo: product, trip logic, map rendering and app',
     stack: ['Flutter', 'Dart', 'Riverpod', 'OpenTripPlanner', 'Montevideo bus API', 'OpenFreeMap vector tiles'],
-    scale: ['33 commits', '53 tests', 'Android and web', 'Spanish and English'],
+    scale: ['33 commits', '118 tests', 'Android and web', 'Spanish and English'],
     story: [
       'In Montevideo the bus is called a bondi, and a trip on one is several steps: walk to a stop, wait, ride, get off at the right corner, walk again. The city publishes where every bus is. BondiUY plans the trip with OpenTripPlanner over the city’s schedules and streets, then follows it as it happens, one step on screen at a time.',
       'Most of the work is in the handover between steps. Your GPS and the bus reports arrive at their own pace, sometimes late or not at all, and from those samples the app has to decide when you reached the stop, when you boarded and when to get off. The trip logic lives in plain Dart with no Flutter imports, and the interface reads it through one state contract, so the same logic runs on a phone, in the tests and in this demo.',
