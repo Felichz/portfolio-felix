@@ -189,7 +189,7 @@ export const products = [
     name: 'LoLImpact',
     face: 'martian',
     host: 'lolimpact.medanolabs.com',
-    accent: { light: '#C81E1E', dark: '#E5484D' },
+    accent: { light: '#7D6227', dark: '#C8AA6E' },
     panels: [
       {
         slug: 'match',
@@ -197,9 +197,9 @@ export const products = [
         sub: 'A win-probability model for League of Legends. Each game opens with its conclusion, then your team’s chances minute by minute.',
         shot: 'lol-main',
         pins: [
-          { x: 30.4, y: 30.6, text: 'Every game gets a short story, read from how its win chance moved.' },
-          { x: 32.2, y: 44.4, text: 'The conclusion comes first: which lane decided it, in plain words.' },
-          { x: 32.2, y: 73.2, text: 'The chart keeps the model’s margin of error in view as a grey band.' },
+          { x: 31, y: 21.4, text: 'Every game gets a short story, read from how its win chance moved.' },
+          { x: 32.7, y: 64.6, text: 'The conclusion comes first: which lane decided it, in plain words.' },
+          { x: 97.4, y: 17.4, text: 'Without a Riot key it opens on a demo: 20 real games, the other players anonymized.' },
         ],
       },
       {

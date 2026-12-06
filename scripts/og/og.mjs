@@ -37,7 +37,7 @@ const CARDS = [
   ['playsync', 'PlaySync', 'Synced YouTube watch parties, no accounts', '#C2562A', 'playsync-main'],
   ['lifeui', 'LifeUI', 'A personal assistant and coach, on your machine', '#5854D6', 'lifeui-main'],
   ['bondiuy', 'BondiUY', 'Bus trips across Montevideo, step by step', '#C7361F', 'bondiuy-main', true],
-  ['lolimpact', 'LoLImpact', 'League win probability, minute by minute', '#C81E1E', 'lol-main'],
+  ['lolimpact', 'LoLImpact', 'League win probability, minute by minute', '#7D6227', 'lol-main'],
   ['portfolio', 'This portfolio', 'A portfolio that runs its products live', '#0D7A5F', 'portfolio-main'],
 ];
 const file = (p) => pathToFileURL(join(root, p)).href;

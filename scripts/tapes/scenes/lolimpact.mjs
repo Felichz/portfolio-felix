@@ -1,4 +1,4 @@
-// LoLImpact, one of LP Felix's games (a loss decided in mid lane, the case study's screenshot). The scene steps
+// LoLImpact, one of LP Felix's demo games (a win decided in mid lane, the case study's screenshot). The scene steps
 // through the minutes with the readout's own buttons, back and forth.
 //
 // Its API answers are recorded against a local backend (LoLImpact/backend: uvicorn app.main:app
@@ -9,7 +9,7 @@ const PROFILE = '/api/profile?riot_id=' + encodeURIComponent('LP Felix#LAS') + '
 
 export default {
   base: '/apps/lolimpact/',
-  start: '?rid=LP%20Felix%23LAS&region=LAS#/partidas/LA2_1626772172',
+  start: '?rid=LP%20Felix%23LAS&region=LAS#/partidas/LA2_1638320841',
   spa: true,
   viewport: [1152, 720],
   clock: [15, 24],
