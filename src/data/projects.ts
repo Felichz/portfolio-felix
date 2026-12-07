@@ -330,13 +330,13 @@ export const projects: Project[] = [
     year: '2026',
     tagline:
       'A bus companion for Montevideo: it plans the trip, follows the bus you are waiting for, and walks you through each step until you get off.',
-    proof: 'Trips planned on the phone in 39 ms, 439 tests, Android and web, Spanish and English',
+    proof: 'Trips planned on the phone in 39 ms, 441 tests, Android and web, Spanish and English',
     live: 'https://bondiuy.medanolabs.com/',
     liveNote: 'The demo replays five trips recorded from Malvín, so it needs no GPS and no server. Time can be sped up to 30x.',
     source: 'https://github.com/Felichz/bondi-uy',
     role: 'Solo: product, trip planner, trip logic, map rendering, app and backend',
     stack: ['Flutter', 'Dart', 'Riverpod', 'RAPTOR on the phone', 'Cloudflare Workers', 'Montevideo bus API', 'OpenFreeMap vector tiles'],
-    scale: ['112 commits', '439 tests', 'Seven styles, light and dark', 'Spanish and English'],
+    scale: ['118 commits', '441 tests', 'Seven styles, light and dark', 'Spanish and English'],
     story: [
       'In Montevideo the bus is called a bondi, and a trip on one is several steps: walk to a stop, wait, ride, get off at the right corner, walk again. The city publishes where every bus is. BondiUY plans the trip on the phone, over the day’s timetable and the city’s walkable streets, then follows it as it happens, one step on screen at a time.',
       'Most of the work is in the handover between steps. Your GPS and the bus reports arrive at their own pace, sometimes late or not at all, and from those samples the app has to decide when you reached the stop, when you boarded and when to get off. The trip logic lives in plain Dart with no Flutter imports, and the interface reads it through one state contract, so the same logic runs on a phone, in the tests and in this demo.',
@@ -347,8 +347,8 @@ export const projects: Project[] = [
         body: 'The day’s timetable and the walkable streets of Montevideo ship with the app, about 820 KB, and a RAPTOR search over them returns five options in 39 ms (median, on a mid-range Android phone). Against OpenTripPlanner 2.7 it gives the same earliest arrival within a minute in 98.7% of 2000 test trips. A small Cloudflare Worker only holds the city’s keys for the live buses and the address search.',
       },
       {
-        title: 'A bus that stops at your stop',
-        body: 'Between position reports the bus keeps moving along its route by prediction. The prediction is never allowed past your stop: only a real position can say the bus went by.',
+        title: 'It compares them for you',
+        body: 'A search can return eight ways to get there, and a list of times and lines leaves the choice to you. BondiUY recommends the first to arrive and says in two lines what it wins and what it costs: “The first to arrive: 18:34, no changing, but another one walks 500 m and arrives 12 min later.” When the options really disagree, a button for each reason to choose (Arrive sooner, Walk less, Fewer transfers) goes to the one that wins it, and an option that another beats on every count says so.',
       },
       {
         title: 'Made to be heard, too',
@@ -371,7 +371,7 @@ export const projects: Project[] = [
     ],
     gallery: [
       moving(
-        themed('bondiuy-film', 'BondiUY product film, 28 seconds, made from frames of the real app in demo mode: a tap on Plaza Independencia and the trip options appear at once, with 39 ms, the median search on a mid-range Android phone; then the options screen changes through its seven styles, light and dark; then the accessibility: each step read aloud, text at 200% and bold, high contrast at 7:1, and the app’s own accessibility settings. This frame shows the options screen in one of the styles.', { caption: 'Instant trips, seven styles, made for everyone' }),
+        themed('bondiuy-film', 'BondiUY product film, 63 seconds, recorded from the real app in demo mode. It opens on the problem: eight ways to get across Montevideo in a plain list, and which one is best? Then the app: Tres Cruces is typed into the search, the suggestion is picked and the trip options appear, planned on the phone in 39 ms. A light walks down the options card, from the choices (Arrive sooner, Walk less) to the verdict to the trade-off, and one tap on each choice shows why each option wins. The trip then runs sped up, step by step: walk, wait for the 526, ride, walk, arrival. The options screen changes through the seven styles of its edition and two of the other one, then the accessibility options are turned on one by one: larger text, bold text and high contrast at 7:1. This frame shows the options card with the trade-off lit: but another one walks 500 m and arrives 12 min later.', { caption: 'From the search to the stop, compared for you' }),
         'bondiuy-film',
       ),
       themed('bondiuy-options', 'BondiUY trip options to Plaza Independencia: the recommended one, the first to arrive at 18:32, walk, D1 and walk, the D1 due in 6 minutes and 3 km away, the route on the map, five more options and Start trip.', { phone: true, caption: 'Choosing a trip' }),
