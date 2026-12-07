@@ -63,8 +63,9 @@ export const APPS = {
       'flutter',
       ['build', 'web', '--release', '--pwa-strategy=none', '--base-href', '/apps/bondiuy/', '--dart-define=BONDI_MODO=demo', '--output', out],
     ],
-    // The engine loads CanvasKit from gstatic.com, so the local copies (24 MB) are never fetched.
-    drop: ['canvaskit'],
+    // The engine loads CanvasKit from gstatic.com, so the local copies (24 MB) are never fetched. The
+    // product film (film/, 19 MB) is for the README; here it plays from src/assets/motion.
+    drop: ['canvaskit', 'film'],
   },
   lolimpact: {
     // github.com/Felichz/LoL-Impact: the Svelte frontend. Its API answers come with the tape
