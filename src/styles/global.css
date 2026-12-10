@@ -162,15 +162,25 @@
   from { clip-path: inset(var(--vt-inset) round 12px); }
   to { clip-path: inset(0 round 0); }
 }
-/* A live preview's window (src/scripts/live.ts): a view transition of the window alone, while the page,
-   live under it, dims (or comes back) on the same curve. The window is the preview, larger, and
-   the app keeps its layout (live.ts), so its two pictures differ only in their edition (in the window
-   the app takes the site's own): they dissolve into each other over the whole flight, on the morph's
-   curve, both ways. Two layers' opacity: compositor work only. */
-:root.live-vt, :root.live-vt :is(.bar, .plate, .slide-name, .ov-name) { view-transition-name: none !important; }
+/* A live preview's window (src/scripts/live.ts): a view transition of the window over a still of the
+   page. What flies is the picture the window had (two textures for the GPU: half the work of the live
+   app and the live page, which held it to about 60 frames a second against 110); the app, live and in
+   its new edition, dissolves in over it as it lands. */
+:root.live-vt :is(.bar, .plate, .slide-name, .ov-name) { view-transition-name: none !important; }
+/* The page holds still under the flight, as one picture (its old one, both ways; the new one isn't
+   drawn), and the overlay's veil comes and goes over it. */
+:root.live-vt .thaw { view-transition-name: thaw-veil; }
+:root.live-vt::view-transition-group(root),
+:root.live-vt::view-transition-old(root) { animation: none; opacity: 1; mix-blend-mode: normal; }
+:root.live-vt::view-transition-new(root) { display: none; }
+:root.live-vt::view-transition-group(thaw-veil) { animation: none; }
+:root.live-vt::view-transition-group(live-window) { z-index: 1; }
+:root.live-vt-in::view-transition-new(thaw-veil) { animation: live-pic-in 560ms cubic-bezier(0.45, 0, 0.15, 1) both; mix-blend-mode: normal; }
+:root.live-vt-out::view-transition-old(thaw-veil) { animation: live-pic-out 476ms cubic-bezier(0.45, 0, 0.15, 1) both; mix-blend-mode: normal; }
 :root.live-vt .live-vt-shape { view-transition-name: live-window !important; }
 :root.live-vt::view-transition-group(live-window) {
-  animation-timing-function: cubic-bezier(0.45, 0, 0.15, 1); /* live.ts CURVE */
+  animation: none; /* live.ts flies it (fly), by transforms alone */
+  transform-origin: 0 0;
   border-radius: var(--radius);
   box-shadow: 0 0 0 1px var(--line-2), var(--shadow-lg);
 }
@@ -182,21 +192,12 @@
   width: 100%;
   height: 100%;
   object-fit: fill;
-  mix-blend-mode: plus-lighter;
-  animation-timing-function: cubic-bezier(0.45, 0, 0.15, 1);
-  animation-fill-mode: both;
+  animation: none;
+  opacity: 1;
+  mix-blend-mode: normal;
 }
-/* The flight's length (live.ts FLIGHT, 85% of it on the way back) is written here, not set from script
-   in a custom property on the root: a custom property changed there restyles the whole page, on the
-   way in and on the way out. */
-:root.live-vt-in::view-transition-group(live-window),
-:root.live-vt-in::view-transition-old(live-window),
-:root.live-vt-in::view-transition-new(live-window) { animation-duration: 560ms; }
-:root.live-vt-out::view-transition-group(live-window),
-:root.live-vt-out::view-transition-old(live-window),
-:root.live-vt-out::view-transition-new(live-window) { animation-duration: 476ms; }
-:root.live-vt::view-transition-old(live-window) { animation-name: live-pic-out; }
-:root.live-vt::view-transition-new(live-window) { animation-name: live-pic-in; }
+/* The live app joins as the window lands (live.ts, land). */
+:root.live-vt::view-transition-new(live-window) { visibility: hidden; }
 @keyframes live-pic-out { to { opacity: 0; } }
 @keyframes live-pic-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
@@ -867,8 +868,10 @@ html.live-ok:not(.lights-used) :is(.slide:not([data-state='active']), .lights[in
 
 /* The window a preview opens in (src/scripts/live.ts), at the room the screen has, where the app is
    laid out at its own size. It morphs from and back into the plate with a view transition of the
-   window alone: the page stays live under it, stepping back. */
+   window, over a still of the page and behind it a veil. */
 .thaw { position: fixed; inset: 0; z-index: 1000; cursor: zoom-out; }
+/* The page dims behind the window (live.ts). */
+.thaw-veil { position: absolute; inset: 0; background: var(--bg); pointer-events: none; }
 /* (A plate for its themed chrome and its tape rules.) */
 .thaw-window.plate {
   position: absolute;

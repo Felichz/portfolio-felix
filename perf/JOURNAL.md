@@ -373,3 +373,10 @@ Not yet measured with frameproof. Judged by drops.mjs at the time: no difference
 - The animated clip-path re-rastered the whole page every frame and filled the GPU. The circle is now a round clip scaled up with the page inside it scaled down by as much (global.css, Bar.astro): the same picture, nothing repainted.
 - Frames drawn during the 0.6 s, on the Windows laptop at 240 Hz: about 50 a second to about 130 at 1x, about 51 to about 142 at 4x. `drops.mjs --cycle theme --ab`: switch and back better at 1x (p < 0.001, before the toggle-twice fix) and at 4x (p = 0.005 and p < 0.001).
 - The rectangle from a live app that switches its own theme still uses clip-path. Safari and Firefox untested.
+
+## 2026-12-10 · a window flies as a picture over a still of the page
+
+- The GPU drew the live app and the live page's layers again on every frame of the flight. Now the picture the window had flies, by transforms, over one still of the page; the live app dissolves in over the last 40% (live.ts, global.css). Felix approved the visible difference: the app holds still while its window moves.
+- Frames drawn during the flight (LoLImpact, Windows laptop at 240 Hz): open about 60 a second to about 106, close about 62 to about 115; at 4x, open about 96 to about 157, close about 65 to about 143.
+- `drops.mjs --cycle window --ab`: at 1x, open 41 and close 48 fewer late frames (p = 0.002 both); at 4x, close 99 fewer (p = 0.002), open no difference (p = 0.9).
+- Safari and Firefox untested.

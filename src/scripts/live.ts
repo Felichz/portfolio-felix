@@ -27,6 +27,7 @@ import type { TapePlayer } from './player';
 import { lite } from './flags';
 
 const FLIGHT = 560; // the window's morph, ms (and 85% of it on the way back; global.css has both)
+const LAND = 0.6; // the part of the flight after which the live app shows over the picture that flies
 /** Its curve: a gentle start and a long settle, shared by the window and the page behind it (and in
     global.css, for the window's view transition). */
 const CURVE = 'cubic-bezier(0.45, 0, 0.15, 1)';
@@ -273,10 +274,6 @@ const ICONS = {
 const nameOf = (plate: HTMLElement) =>
   (plate.closest('[data-slide], section')?.querySelector('.slide-name, #cs-name')?.textContent ?? plate.dataset.app ?? '').replace(/\s+/g, ' ').trim();
 
-/** The page layers that dim behind the window: everything in <body> but the overlay. */
-const pageLayers = () =>
-  [...document.body.children].filter((el): el is HTMLElement => el instanceof HTMLElement && !el.classList.contains('thaw') && el.tagName !== 'SCRIPT');
-
 let zooming = false;
 
 async function zoom(plate: HTMLElement) {
@@ -327,7 +324,8 @@ async function zoom(plate: HTMLElement) {
   // own edition; the window's bar has only its lights.
   const action = (a: HTMLAnchorElement | null, label: string, i: string) =>
     a ? `<a class="btn btn--sm" href="${a.href}"${a.target === '_blank' ? ' target="_blank" rel="noopener"' : ''}>${i}${label}</a>` : '';
-  overlay.innerHTML = `<div class="thaw-window plate plate--chrome" data-state="playing" data-match>
+  overlay.innerHTML = `<div class="thaw-veil" aria-hidden="true"></div>
+    <div class="thaw-window plate plate--chrome" data-state="playing" data-match>
       <div class="thaw-bar">${lightsHTML('window', name)}</div>
       <div class="thaw-screen"></div>
     </div>
@@ -351,14 +349,17 @@ async function zoom(plate: HTMLElement) {
   placeLights(lights, plateLights?.dataset.side === 'right' ? 'right' : 'left');
 
   const root = document.documentElement;
-  const layers = pageLayers();
+  const veil = overlay.querySelector<HTMLElement>('.thaw-veil')!;
   // The page dims behind the window and stays where it is: it used to step back too (scaled down
   // around the plate), which Felix took out on 2026-11-14.
-  const dim = full ? 0 : 0.35;
+  // One veil of the page's color does it, over a still of the page while the window flies (global.css,
+  // thaw-veil): the live page's layers, each the size of the screen, took the GPU's frames.
+  const dim = full ? 1 : 0.65;
+  veil.style.opacity = String(dim);
   const stepping = (forward: boolean, duration: number) =>
-    layers.map((el) => {
+    [veil].map((el) => {
       const a = el.animate(
-        forward ? [{ opacity: 1 }, { opacity: dim }] : [{ opacity: dim }, { opacity: 1 }],
+        forward ? [{ opacity: 0 }, { opacity: dim }] : [{ opacity: dim }, { opacity: 0 }],
         { duration: reduce.matches ? 1 : duration, easing: CURVE, fill: 'both' },
       );
       a.pause(); // (held on its first frame until the morph starts)
@@ -379,39 +380,68 @@ async function zoom(plate: HTMLElement) {
     // and takes the pointer; scrolling and focus are kept to the window below, by listeners.)
   };
   /**
-   * The morph is a view transition of the window alone, while the page, live under it, dims (or comes
-   * back) with its own animation on the same curve. The browser scales a picture of the app at the
-   * size it had while the app, laid out at its new size, takes over within a few frames: never cropped
-   * by the window, never snapping into place, all of it compositor work. The page doesn't move, so on
+   * The morph is a view transition of the window over a still of the page, which dims (or comes back)
+   * on the same curve. The picture the window had flies, moved and scaled by transforms, and the app,
+   * live and laid out at its new size, dissolves in over it as it lands. The page doesn't move, so on
    * the way back the window lands on the plate where it is.
    *
    * The app's edition switches with it, both ways: a preview shows the app in the other edition from
    * the site, but a window takes the screen, so there it shows the site's own, the page behind in the
-   * same one; back in its preview it takes the other again. The site's theme stays. The window's two
-   * pictures, the preview's and the window's, cross-fade over the morph.
+   * same one; back in its preview it takes the other again. The site's theme stays.
    */
+  /**
+   * The window's flight: its box, laid out once where it lands, moved and scaled there from where it
+   * left. (The browser's own animation of it changes its width and height, which lays it out and
+   * paints it again on the main thread every frame.)
+   */
+  const fly = (from: DOMRect, to: DOMRect, open: boolean) =>
+    root.animate(
+      [
+        { transform: `translate(${from.x}px, ${from.y}px) scale(${from.width / to.width}, ${from.height / to.height})` },
+        { transform: `translate(${to.x}px, ${to.y}px) scale(1, 1)` },
+      ],
+      { pseudoElement: '::view-transition-group(live-window)', duration: open ? FLIGHT : FLIGHT * 0.85, easing: CURVE, fill: 'both' },
+    );
+  /** The live app over the picture that flew, in the last part of the flight, which is also its end. */
+  const land = async (open: boolean) => {
+    const flight = open ? FLIGHT : FLIGHT * 0.85;
+    const start = flight * LAND;
+    await sleep(start);
+    return root.animate(
+      [
+        { visibility: 'visible', opacity: 0 },
+        { visibility: 'visible', opacity: 1 },
+      ],
+      { pseudoElement: '::view-transition-new(live-window)', duration: flight - start, fill: 'both' },
+    );
+  };
   const morph = async (open: boolean, page: Animation[]) => {
     const doc = document as Document & { startViewTransition?: (cb: () => void) => ViewTransition };
     if (!doc.startViewTransition || reduce.matches || lite) {
       swap(open);
       player.matchTheme(open);
       page.forEach((a) => a.play());
+      if (!open) await Promise.all(page.map((a) => a.finished));
       return;
     }
     root.classList.add('live-vt', open ? 'live-vt-in' : 'live-vt-out');
+    page.forEach((a) => a.cancel()); // (the transition dims the page itself)
     (open ? plate : win).classList.add('live-vt-shape');
+    const from = (open ? plate : win).getBoundingClientRect();
     const vt = doc.startViewTransition(() => {
       swap(open);
       plate.classList.toggle('live-vt-shape', !open);
       win.classList.toggle('live-vt-shape', open);
     });
-    await vt.ready.catch(() => {});
+    const flying = await vt.ready.then(() => fly(from, (open ? win : plate).getBoundingClientRect(), open), () => undefined);
     // The app takes its edition only now, as the theme switch does (player.ts, sendTheme): told any
     // earlier, a stage in a process of its own paints it over the still of the old picture, and the
     // preview flashes to the other edition and back before the window moves.
     player.matchTheme(open);
-    page.forEach((a) => a.play());
+    const landing = flying && land(open);
     await vt.finished.catch(() => {});
+    flying?.cancel();
+    (await landing)?.cancel();
     root.classList.remove('live-vt', 'live-vt-in', 'live-vt-out');
     plate.classList.remove('live-vt-shape');
     win.classList.remove('live-vt-shape');
@@ -454,7 +484,6 @@ async function zoom(plate: HTMLElement) {
     player.send({ k: 'mode', window: false });
     app.inWindow = false;
     await morph(false, returns);
-    await Promise.all(returns.map((a) => a.finished));
     returns.forEach((a) => a.cancel());
     overlay.remove();
     document.documentElement.removeAttribute('data-thawing');
