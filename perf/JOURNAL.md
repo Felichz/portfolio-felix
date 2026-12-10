@@ -367,3 +367,9 @@ Not yet measured with frameproof. Judged by drops.mjs at the time: no difference
 - Felix's call: the whole page scaling down (0.94 in the showcase's window, 0.96 on a case study) as a preview's window opens is gone. The page dims as before and stays where it is (`live.ts`, `stepping`): the layers' animation is opacity alone, their `transform-origin` is no longer set, and the way back needs no corrected landing, since the plate never moved (the keyframe override on `::view-transition-group(live-window)` is removed, and with it one `getBoundingClientRect` at the open).
 - Checked headless on the built site: the window opens and lands, every page layer reads `transform: none` mid-flight and open, Escape returns it, the plate is where it was, no errors. `npx astro check` 0 errors.
 - Frames: unmeasured. This Mac can't run frame measurements (the window server, 2026-11-08); the A/B on window/open and window/close is for the Windows laptop.
+
+## 2026-12-09 · the theme circle moves by transforms
+
+- The animated clip-path re-rastered the whole page every frame and filled the GPU. The circle is now a round clip scaled up with the page inside it scaled down by as much (global.css, Bar.astro): the same picture, nothing repainted.
+- Frames drawn during the 0.6 s, on the Windows laptop at 240 Hz: about 50 a second to about 130 at 1x, about 51 to about 142 at 4x. `drops.mjs --cycle theme --ab`: switch and back better at 1x (p < 0.001, before the toggle-twice fix) and at 4x (p = 0.005 and p < 0.001).
+- The rectangle from a live app that switches its own theme still uses clip-path. Safari and Firefox untested.

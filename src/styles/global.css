@@ -129,18 +129,35 @@
    its own theme (src/scripts/live.ts), out from that app's window to the edges. One snapshot of the
    page, animated on the compositor; nothing else transitions while it runs. */
 :root:is([data-vt='theme'], [data-vt='theme-rect'])::view-transition-old(root) { animation: none; }
-/* The circle, as it always looked: an animated clip-path on the new snapshot. A mask driven by the
-   Web Animations API painted cheaper per frame — but Chrome rendered the masked snapshot blank:
-   a white wave, the real page only after the animation (measured on pixels, then reverted). The
-   clip-path re-rasters the snapshot layer every frame; that cost is the price of the true picture,
-   and it stands. */
-:root[data-vt='theme']::view-transition-new(root) { animation: theme-reveal 0.6s var(--ease-io); }
+/* The circle moves by transforms alone, so the GPU scales one picture of the page and repaints nothing
+   (an animated clip-path redrew the whole page every frame). The new page has a name of its own, so
+   its group holds it alone: the group is a round clip the size of the full circle, scaled up from the
+   toggle, and the page inside it is scaled down by as much and stays still. Bar.astro sets the
+   circle's center and radius (--vt-x, --vt-y, --vt-r) and runs the two scales. */
+:root[data-vt='theme'][data-vt-new] { view-transition-name: theme-new; }
+:root[data-vt='theme']::view-transition-group(theme-new) {
+  inset: auto;
+  left: calc(var(--vt-x) - var(--vt-r));
+  top: calc(var(--vt-y) - var(--vt-r));
+  width: calc(2 * var(--vt-r));
+  height: calc(2 * var(--vt-r));
+  transform: scale(0.00001); /* until Bar.astro's animation holds it */
+  transform-origin: 50% 50%;
+  border-radius: 50%;
+  overflow: hidden;
+  animation: none;
+}
+:root[data-vt='theme']::view-transition-new(theme-new) {
+  left: calc(var(--vt-r) - var(--vt-x));
+  top: calc(var(--vt-r) - var(--vt-y));
+  width: 100vw;
+  height: 100vh;
+  transform-origin: var(--vt-x) var(--vt-y);
+  animation: none;
+  mix-blend-mode: normal;
+}
 :root[data-vt='theme-rect']::view-transition-new(root) { animation: theme-reveal-rect 0.6s var(--ease-io); }
 :root:is([data-vt='theme'], [data-vt='theme-rect']) * { view-transition-name: none !important; }
-@keyframes theme-reveal {
-  from { clip-path: circle(0 at var(--vt-x, 100%) var(--vt-y, 0)); }
-  to { clip-path: circle(150vmax at var(--vt-x, 100%) var(--vt-y, 0)); }
-}
 @keyframes theme-reveal-rect {
   from { clip-path: inset(var(--vt-inset) round 12px); }
   to { clip-path: inset(0 round 0); }

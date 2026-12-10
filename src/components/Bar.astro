@@ -202,6 +202,26 @@ const { panels, home } = Astro.props;
   new MutationObserver(label).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 
   /**
+   * The circle (global.css): its clip scales up from the toggle as the new page inside it scales down
+   * by as much, so the page stays still. Between two frames of the list the browser moves each scale in
+   * a straight line, and their product drifts off 1; frames spaced by the square of their place keep
+   * that drift under half a pixel at every radius.
+   */
+  const spread = () => {
+    const N = 90;
+    const scales = Array.from({ length: N + 1 }, (_, i) => ({ at: (i / N) ** 2, k: Math.max((i / N) ** 2, 1e-5) }));
+    const run = (pseudoElement: string, value: (k: number) => number) =>
+      root.animate(
+        scales.map(({ at, k }) => ({ offset: at, transform: `scale(${value(k)})` })),
+        { pseudoElement, duration: 600, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'both' }, // --ease-io
+      );
+    return [run('::view-transition-group(theme-new)', (k) => k), run('::view-transition-new(theme-new)', (k) => 1 / k)];
+  };
+
+  // The switch under way: a newer one takes over the page's marks from it.
+  let switching: unknown;
+
+  /**
    * Switches the site's theme. The new edition spreads out in a circle from `from.x`/`from.y` (the
    * toggle, by default), or, given `from.rect`, opens out from that rectangle to the edges: how a
    * live app on the page (src/scripts/live.ts) passes on a theme it switched itself.
@@ -214,6 +234,7 @@ const { panels, home } = Astro.props;
     document.dispatchEvent(new CustomEvent('theme:switch', { detail: { theme: next, waitUntil: (p: Promise<unknown>) => waits.push(p) } }));
     const apply = () => {
       root.dataset.theme = next;
+      if (root.dataset.vt === 'theme') root.dataset.vtNew = '';
       document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'dark' ? '#0a0a0c' : '#f2f1ed');
       try {
         localStorage.setItem('fa-theme', next);
@@ -245,14 +266,23 @@ const { panels, home } = Astro.props;
       const r = btn?.getBoundingClientRect();
       root.style.setProperty('--vt-x', `${from?.x ?? (r ? r.left + r.width / 2 : innerWidth)}px`);
       root.style.setProperty('--vt-y', `${from?.y ?? (r ? r.top + r.height / 2 : 0)}px`);
+      root.style.setProperty('--vt-r', `${1.5 * Math.max(innerWidth, innerHeight)}px`);
       root.dataset.vt = 'theme';
     }
+    // (Off for the old page's picture, also when the toggle is used again before the circle ends.)
+    delete root.dataset.vtNew;
     const vt = doc.startViewTransition(apply);
+    switching = vt;
     // From the first frame of the reveal: the old page is a still, the new one shows only inside the circle
     // (or the rectangle, opening from an app that switched its own theme).
+    let circle: Animation[] = [];
+    vt.ready.then(() => root.dataset.vt === 'theme' && (circle = spread()), () => {});
     vt.ready.then(reveal, reveal);
     vt.finished.finally(() => {
+      circle.forEach((a) => a.cancel());
+      if (switching !== vt) return; // another switch took over
       delete root.dataset.vt;
+      delete root.dataset.vtNew;
       done();
     });
   };
