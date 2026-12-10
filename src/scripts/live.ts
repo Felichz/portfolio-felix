@@ -404,9 +404,12 @@ async function zoom(plate: HTMLElement) {
       swap(open);
       plate.classList.toggle('live-vt-shape', !open);
       win.classList.toggle('live-vt-shape', open);
-      player.matchTheme(open);
     });
     await vt.ready.catch(() => {});
+    // The app takes its edition only now, as the theme switch does (player.ts, sendTheme): told any
+    // earlier, a stage in a process of its own paints it over the still of the old picture, and the
+    // preview flashes to the other edition and back before the window moves.
+    player.matchTheme(open);
     page.forEach((a) => a.play());
     await vt.finished.catch(() => {});
     root.classList.remove('live-vt', 'live-vt-in', 'live-vt-out');
