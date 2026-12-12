@@ -112,8 +112,8 @@ const glowCSS = projects
               </div>
               <div class="slide-side">
                 <ul class="slide-points">
-                  {p.highlights.map((h) => (
-                    <li>{h.title}</li>
+                  {p.highlights.map((title) => (
+                    <li>{title}</li>
                   ))}
                 </ul>
                 <div class="slide-actions">
@@ -635,6 +635,8 @@ const glowCSS = projects
       requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => s.removeAttribute('data-pre'), 50)));
     };
     let preTimer = 0;
+    const STILL_DECK = 150;
+    let startTimer = 0;
     let swept = false;
 
     // A product change in three modest frames, never one long one. The first is the answer: the rail
@@ -752,11 +754,22 @@ const glowCSS = projects
         }, 2500);
       }
       if (active && !was) {
-        const plate = plateOf(index);
-        if (!plate?.dataset.state || plate.dataset.state === 'idle') {
-          roll();
-          count0();
-        } else sync();
+        // The recording starts once the deck has stopped: a tape's first play mounts its stage, a
+        // document laid out on this thread (100 ms and more), and the deck's scroll here stood still
+        // under it, halfway in (the visitor's first scroll from the intro).
+        const start = () => {
+          const still = performance.now() - moved;
+          if (still < STILL_DECK) return void (startTimer = window.setTimeout(start, STILL_DECK - still));
+          startTimer = 0;
+          if (!active) return;
+          const plate = plateOf(index);
+          if (!plate?.dataset.state || plate.dataset.state === 'idle') {
+            roll();
+            count0();
+          } else sync();
+        };
+        clearTimeout(startTimer);
+        start();
       } else if (!active && was) {
         clipOf(index)?.pause();
         const plate = plateOf(index);

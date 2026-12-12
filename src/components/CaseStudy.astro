@@ -131,24 +131,19 @@ const panels: PanelLink[] = [
   <!-- Engineering -->
   <section id="engineering" class="panel" data-label="Engineering" tabindex="-1" data-accent style={accent} aria-labelledby="eng-title">
     <div class="panel-inner eng">
-      <header class="eng-head" data-reveal style="--d:0">
+      <div class="eng-copy" data-reveal style="--d:0">
         <p class="t-label">Engineering</p>
-        <h2 id="eng-title" class="t-section">Three things worth a closer look</h2>
-      </header>
-      <ol class="eng-list">
-        {
-          p.highlights.map((h, i) => (
-            <li class="eng-card glass spot" data-reveal style={`--d:${i + 1};--spot:var(--accent)`}>
-              <span class="eng-num t-num">{pad(i + 1)}</span>
-              <h3>{h.title}</h3>
-              <p>{h.body}</p>
-            </li>
-          ))
-        }
-      </ol>
-      <ul class="eng-stack" aria-label="Stack" data-reveal style="--d:4">
-        {p.stack.map((s) => <li>{s}</li>)}
-      </ul>
+        <h2 id="eng-title" class="t-section">How it’s built</h2>
+        <div class="eng-prose">
+          {p.engineering.map((para) => <p>{para}</p>)}
+        </div>
+      </div>
+      <div class="eng-side" data-reveal style="--d:1">
+        <p class="t-label">Built with</p>
+        <ul class="eng-stack" aria-label="Stack">
+          {p.stack.map((s) => <li>{s}</li>)}
+        </ul>
+      </div>
     </div>
   </section>
 
@@ -350,32 +345,11 @@ const panels: PanelLink[] = [
   .st-callouts li { display: flex; gap: 12px; align-items: flex-start; font-size: 0.9375rem; line-height: 1.45; color: var(--ink-2); }
 
   /* ---- Engineering ---- */
-  .eng { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: clamp(16px, 3cqh, 32px); align-content: center; }
-  .eng-head { display: grid; gap: 10px; }
-  .eng-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.6cqw, 22px); min-height: 0; align-self: center; }
-  .eng-card {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    padding: clamp(18px, 2.4cqw, 32px);
-    min-height: min(100%, 360px);
-    overflow: hidden;
-    background:
-      radial-gradient(70% 55% at 100% 0%, color-mix(in oklab, var(--accent) 14%, transparent), transparent 70%),
-      var(--surface);
-  }
-  .eng-num {
-    font-size: clamp(3rem, min(6cqw, 11cqh), 5.5rem);
-    line-height: 0.9;
-    font-weight: 820;
-    font-stretch: 118%;
-    letter-spacing: -0.05em;
-    color: transparent;
-    -webkit-text-stroke: 1.5px var(--accent);
-    margin-bottom: auto;
-  }
-  .eng-card h3 { font-size: clamp(1.125rem, 0.95rem + 0.6vw, 1.5rem); line-height: 1.15; letter-spacing: -0.02em; font-weight: 740; font-stretch: 94%; }
-  .eng-card p { font-size: 0.9375rem; line-height: 1.55; color: var(--ink-2); }
+  /* Prose, read like the story: what was built and why, with the stack beside it. */
+  .eng { display: grid; grid-template-columns: minmax(0, 66ch) minmax(220px, 360px); justify-content: start; gap: clamp(28px, 5cqw, 88px); align-items: center; }
+  .eng-copy { display: grid; gap: 14px; min-height: 0; max-height: 100%; overflow-y: auto; scrollbar-width: thin; }
+  .eng-prose { display: grid; gap: 1em; max-width: 66ch; font-size: clamp(0.9375rem, 0.9rem + 0.25vw, 1.0625rem); line-height: 1.62; color: var(--ink-2); }
+  .eng-side { display: grid; gap: 12px; align-content: start; }
   .eng-stack { display: flex; flex-wrap: wrap; gap: 6px; }
 
   /* How it works: numbered steps down the left, measured numbers along the bottom. */
@@ -471,8 +445,8 @@ const panels: PanelLink[] = [
     .how { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; height: auto; min-height: 100%; }
     .how-steps { overflow: visible; }
     .how-numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .eng-list { grid-template-columns: minmax(0, 1fr); }
-    .eng-num { font-size: 2.75rem; margin-bottom: 0; }
+    .eng { grid-template-columns: minmax(0, 1fr); align-content: start; }
+    .eng-copy { max-height: none; overflow: visible; }
     .st-look { max-height: none; overflow: visible; }
     .scr { height: auto; }
     .scr-body, .scr-desk { flex-direction: column; container-type: normal; }
