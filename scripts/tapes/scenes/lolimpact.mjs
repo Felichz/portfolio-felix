@@ -1,5 +1,5 @@
-// LoLImpact, one of LP Felix's demo games (a win decided in mid lane, the case study's screenshot). The scene steps
-// through the minutes with the readout's own buttons, back and forth.
+// LoLImpact, one of LP Felix's demo games (a Vex win decided in mid lane, the case study's screenshot). The scene
+// opens two other games from the list, a loss and a comeback, and comes back to the Vex win.
 //
 // Its API answers are recorded against a local backend (LoLImpact/backend: uvicorn app.main:app
 // --port 8010) and served to the live app from the tape, with every game on the profile fetched once
@@ -14,7 +14,7 @@ export default {
   viewport: [1152, 720],
   clock: [15, 24],
   themeAttr: 'data-theme',
-  readySelector: 'article.detail',
+  readySelector: 'section.verdict',
   storage: ['lolimpact.theme', 'lolimpact.lang', 'lolimpact.riotId', 'lolimpact.region'],
   themeKey: 'lolimpact.theme',
   network: {
@@ -29,7 +29,7 @@ export default {
       localStorage.setItem('lolimpact.lang', 'en');
     });
     await page.reload({ waitUntil: 'networkidle0' });
-    await page.waitForSelector('article.detail', { timeout: 60000 });
+    await page.waitForSelector('section.verdict', { timeout: 60000 });
     // Every game on the profile, so any of them opens in the live app, with the pre-game panel's
     // draft call made exactly as the app makes it (MatchDetail: the first minute's ten picks).
     await page.evaluate(async (profile) => {
@@ -53,12 +53,11 @@ export default {
   async run(s) {
     await s.checkpoint('start');
     await s.wait(900);
-    const steps = ['Previous', 'Previous', 'Next', 'Next', 'Next', 'Next', 'Next', 'Previous', 'Previous', 'Previous'];
-    for (const [i, dir] of steps.entries()) {
-      await s.clickText(new RegExp(`${dir} min`), { rest: i && steps[i - 1] === dir ? 60 : 200 });
-      await s.wait(760);
+    for (const game of [/Malphite\s*12\/15\/19/, /Akali\s*5\/7\/7/, /Vex\s*17\/6\/10/]) {
+      await s.clickText(game, { rest: 260 });
+      await s.wait(2600);
     }
-    await s.moveTo(920, 512, 900);
+    await s.moveTo(860, 560, 900);
     await s.wait(1000);
   },
 };
