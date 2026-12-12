@@ -56,16 +56,10 @@ export const APPS = {
     inject: ['playsync-room.js'],
   },
   bondiuy: {
-    // github.com/Felichz/bondi-uy: the Flutter web build in demo mode, which needs no server (five
-    // trips recorded from the OTP planner ship in assets/demo). The checkout is the sibling repo.
-    repo: resolve(root, '../bondi-uy'),
-    build: (out) => [
-      'flutter',
-      ['build', 'web', '--release', '--pwa-strategy=none', '--base-href', '/apps/bondiuy/', '--dart-define=BONDI_MODO=demo', '--output', out],
-    ],
-    // The engine loads CanvasKit from gstatic.com, so the local copies (24 MB) are never fetched. The
-    // product film (film/, 19 MB) is for the README; here it plays from src/assets/motion.
-    drop: ['canvaskit', 'film'],
+    // Not the app: BondiUY's preview is its product film, like LifeUI's, played on the bridge's clock
+    // (scripts/tapes/make-video-tape.mjs). The demo itself is the Flutter web build at
+    // bondiuy.medanolabs.com (github.com/Felichz/bondi-uy).
+    static: resolve(here, 'bondiuy-video'),
   },
   lolimpact: {
     // github.com/Felichz/LoL-Impact: the Svelte frontend. Its API answers come with the tape

@@ -1,6 +1,6 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
     <script data-app="bondiuy">/*
  * Portfolio bridge, inlined at the top of each vendored app's index.html (scripts/apps/vendor.mjs).
  * Inert unless the app runs inside the portfolio (src/scripts/live.ts), which leaves a handoff for it in
@@ -233,68 +233,72 @@
   });
 })();
 </script>
-  <!-- Reemplazado por `flutter build web --base-href /ruta/` -->
-  <base href="/apps/bondiuy/">
-
-  <meta charset="UTF-8">
-  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>BondiUY · Bus trips across Montevideo, step by step</title>
-  <meta name="description" content="BondiUY demo: it plans a bus trip across Montevideo, follows the bus you are waiting for and tells you when to get off, replaying real recorded trips.">
-  <meta name="theme-color" content="#F4F3EF" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#181B21" media="(prefers-color-scheme: dark)">
-
-  <meta property="og:title" content="BondiUY">
-  <meta property="og:description" content="Bus trips across Montevideo, step by step. A demo that replays real recorded trips.">
-  <meta property="og:type" content="website">
-  <meta property="og:image" content="https://bondiuy.medanolabs.com/og.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta property="og:url" content="https://bondiuy.medanolabs.com/">
-  <link rel="canonical" href="https://bondiuy.medanolabs.com/">
-
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="BondiUY">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
-  <link rel="icon" type="image/png" href="favicon.png">
-  <link rel="manifest" href="manifest.json">
-
-  <style>
-    /* Pantalla de carga: el motor de Flutter tarda unos segundos en bajar. */
-    html, body { margin: 0; height: 100%; background: #F4F3EF; }
-    @media (prefers-color-scheme: dark) { html, body { background: #181B21; } }
-    #cargando {
-      position: fixed; inset: 0; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 22px;
-      font: 600 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      color: #5C616C; transition: opacity .3s ease;
-    }
-    @media (prefers-color-scheme: dark) { #cargando { color: #A7AEBA; } }
-    #cargando img {
-      width: 76px; height: 76px; border-radius: 18px;
-      box-shadow: 0 14px 36px -12px rgba(26, 36, 51, .45);
-      animation: latido 1.6s ease-in-out infinite;
-    }
-    @keyframes latido { 50% { transform: scale(.94); } }
-    @media (prefers-reduced-motion: reduce) { #cargando img { animation: none; } }
-  </style>
-</head>
-<body>
-  <div id="cargando" aria-live="polite">
-    <img src="icons/Icon-192.png" alt="">
-    <span>BondiUY</span>
-  </div>
-  <script>
-    // Se va apenas Flutter dibuja el primer cuadro.
-    window.addEventListener('flutter-first-frame', function () {
-      var el = document.getElementById('cargando');
-      if (!el) return;
-      el.style.opacity = '0';
-      setTimeout(function () { el.remove(); }, 350);
-    });
-  </script>
-  <script src="flutter_bootstrap.js" async></script>
-</body>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BondiUY</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #12131A; overflow: hidden; }
+      html[data-theme='light'], html[data-theme='light'] body { background: #EEF0F4; }
+      video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+      /* One video per edition; the portfolio sets the theme attribute (src/scripts/session.ts). */
+      html[data-theme='light'] video[data-edition='dark'], html:not([data-theme='light']) video[data-edition='light'] { display: none; }
+    </style>
+  </head>
+  <body>
+    <!--
+      BondiUY's preview is its product film, not the app: the film shows the search, the options compared,
+      a whole trip and the styles in one minute, which the demo takes a visitor several to find
+      (the demo itself is at bondiuy.medanolabs.com). The tape carries this film as a clip
+      (scripts/tapes/make-video-tape.mjs); this page is the "live app" under it, and plays the same film
+      on the clock the portfolio's bridge gives it, so the switch from the tape is seamless.
+    -->
+    <video data-edition="dark" src="/tapes/bondiuy.clip.mp4" muted playsinline loop preload="auto" disablepictureinpicture></video>
+    <video data-edition="light" src="/tapes/bondiuy.light.clip.mp4" muted playsinline loop preload="auto" disablepictureinpicture></video>
+    <script>
+      (function () {
+        // Must match the tape (public/tapes/bondiuy.json): clock0 is the app clock at tape time 0.
+        var CLOCK0 = 1793000000000;
+        var videos = document.querySelectorAll('video');
+        // Whether the clock runs: the bridge's handoff says (frozen while the app boots or is held off
+        // screen). Opened on its own, outside the portfolio, the clock is the real one.
+        var handoff = null;
+        try {
+          handoff = window.parent !== window && window.parent.__live && window.parent.__live.lifeui;
+        } catch (e) {}
+        // Each edition's video on the same clock.
+        function sync(v) {
+          var dur = v.duration;
+          if (!(dur > 0)) return;
+          var want = (((Date.now() - CLOCK0) / 1000) % dur + dur) % dur;
+          // The clock frozen: hold the frame. Running: play, and correct only real drift, so playback
+          // stays smooth.
+          if (handoff && handoff.frozen && handoff.frozen()) {
+            if (!v.paused) v.pause();
+            if (Math.abs(v.currentTime - want) > 0.05) v.currentTime = want;
+          } else {
+            if (v.paused) v.play().catch(function () {});
+            var d = Math.abs(v.currentTime - want);
+            if (d > 0.3 && d < dur - 0.3) v.currentTime = want;
+          }
+        }
+        function syncAll() {
+          for (var i = 0; i < videos.length; i++) sync(videos[i]);
+        }
+        // Called when the bridge sets the clock, and as each video plays (a few times a second), never
+        // on every frame: that would have the page draw a frame for it, every frame, for as long as
+        // the preview is up. (Not a timer either: the bridge stops the app's timers while its clock
+        // is frozen.)
+        window.addEventListener('portfolio:clock', syncAll);
+        Array.prototype.forEach.call(videos, function (v) {
+          v.addEventListener('loadedmetadata', function () {
+            sync(v);
+          });
+          v.addEventListener('timeupdate', function () {
+            if (!v.paused) sync(v);
+          });
+        });
+        syncAll();
+      })();
+    </script>
+  </body>
 </html>

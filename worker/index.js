@@ -1,7 +1,7 @@
 // Runs only when no static asset matches the request (assets are served first).
-// The embedded demos at /apps/lifeui/ and /apps/knowgraph/ are single-page apps with client-side
+// The embedded demos at /apps/lifeui/, /apps/knowgraph/ and /apps/bondiuy/ are single-page apps with client-side
 // routes: a deep link into one of them gets that app's index.html. Everything else is a 404.
-const SPA_APPS = ['lifeui', 'knowgraph'];
+const SPA_APPS = ['lifeui', 'knowgraph', 'bondiuy'];
 
 export default {
   async fetch(request, env) {
