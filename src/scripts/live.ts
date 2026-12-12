@@ -593,16 +593,27 @@ export function initLive() {
   // on a preview that click then left (frameproof, carousel). The ghost answers at once either way, so
   // the preview reacts from the first instant; the app takes its place a moment later behind it. A
   // click still asks at once.
+  // A preview that the deck carries under a resting pointer isn't one the pointer came to rest on: the
+  // rest is counted from when the deck stops. (Counted from the hover, the app booted in the middle of
+  // the visitor's first scroll to the showcase, and the scroll stood still for 300 ms.) A wheel still
+  // turning counts too: a touchpad's inertia runs on for a second after the deck has landed, and an
+  // app that went live under it took the rest as its own and scrolled, so the next flick back up
+  // scrolled the app back first and never reached the page.
   const INTENT = 120;
   const intent = new Map<HTMLElement, number>();
-  const askSoon = (plate: HTMLElement) => {
+  let carriedAt = -Infinity;
+  document.querySelector('[data-deck]')?.addEventListener('scroll', () => (carriedAt = performance.now()), { passive: true });
+  addEventListener('wheel', () => (carriedAt = performance.now()), { capture: true, passive: true });
+  const askSoon = (plate: HTMLElement, wait = INTENT) => {
     if (intent.has(plate)) return;
     intent.set(
       plate,
       window.setTimeout(() => {
         intent.delete(plate);
+        const still = performance.now() - carriedAt;
+        if (still < INTENT) return askSoon(plate, INTENT - still);
         if (hovered(plate) && ok()) void liveFor(plate).goLive();
-      }, INTENT),
+      }, wait),
     );
   };
   for (const plate of plates) {

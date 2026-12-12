@@ -380,3 +380,21 @@ Not yet measured with frameproof. Judged by drops.mjs at the time: no difference
 - Frames drawn during the flight (LoLImpact, Windows laptop at 240 Hz): open about 60 a second to about 106, close about 62 to about 115; at 4x, open about 96 to about 157, close about 65 to about 143.
 - `drops.mjs --cycle window --ab`: at 1x, open 41 and close 48 fewer late frames (p = 0.002 both); at 4x, close 99 fewer (p = 0.002), open no difference (p = 0.9).
 - Safari and Firefox untested.
+
+## 2026-12-11 · the first scroll to the showcase no longer stops halfway
+
+- On a browser's first visit, the first scroll from the intro stood still for 150 to 450 ms halfway down, then jumped. The GPU was compiling shaders for what the showcase draws, the first time it came into view: with a profile that already had them the same scroll held at most about 70 ms.
+- prime.ts draws the showcase once while the visitor rests on the intro (after the first input and 500 ms quiet): lifted to the same box, its content shown, under a veil of the page's color below the room's light. The intro's frames during it differ from the first by 61 dB or more (dark) and 72 dB (light). Any input puts it back.
+- First scroll, fresh profile, worst gap between scroll updates, 6 runs each: 151 to 298 ms before, 26 to 66 ms after; landed at 580 to 700 ms before, about 510 ms after.
+- Also: the carousel's recording and a preview's app wait until the deck stops (Work.astro, live.ts), which alone moved the stall little. `drops.mjs --cycle scroll --ab` (a warm profile, repeated scrolls): no difference (p = 0.33 down, 0.26 up). Ledger: idle-work fails as before.
+
+## 2026-12-12 · a touchpad flick back up turns the page again
+
+- A touchpad's inertia runs on for a second or more after the deck has turned. Its tail scrolled what lay under the pointer in the new section (the showcase's list) or went into a preview's app as it went live, so the next flick up scrolled that back first and the page stayed. Now the rest of a gesture that turned the page is spent (deck.ts), a gesture ends on a reversal as well as on a rest, its time is the input's own (`e.timeStamp`), a preview waits for the wheel to stop before its app goes live (live.ts), and a wheel over a stage whose app isn't shown yet goes to the page (stage.ts).
+- Flicks stamped at 60 Hz through CDP, down then up then down, from four spots on the intro, 3 runs each: before, 4 of 12 came back up (none from the list or the left side); after, 12 of 12. An app scrolled by its own recording still scrolls first, by design.
+- `drops.mjs --cycle scroll --ab`, without and with: no difference at 1x (p = 0.22 down, 0.89 up) or at 4x (p = 0.67, 0.41).
+
+## 2026-12-12 · ledger, this work against d9ad2e8
+
+- Both built with source maps (`SOURCEMAP=1`), alternated, twice each. `--check` breaks on d9ad2e8 too: idle-work timers 21 (at most 20), idle-work forced layout 2, hover-live forced layout 2 in one of two runs. With this work: idle-work timers 23 and 24, idle-work forced layout 0, the recording's frames 31 and 32 (at most 30), hover-live forced layout 4 in one of two runs. The forced layouts come from the same places in both (deck.ts, field.ts, tape.ts); none from prime.ts or the wheel changes. Most idle-work timers are the KnowGraph film tape's counter, one every 200 ms (make-video-tape.mjs).
+- Three more alternated `--check` runs (counts summed over the ledger's runs; d9ad2e8 first, then this work): idle-work timers 25/32, 30/32, 30/32; idle-work forced layouts 2/2, 3/3, 3/3; hover-live forced layouts 1/0, 0/0, 0/3. Forced layouts are noise between the two. The extra timers are the KnowGraph tape's drift checks (`tape.ts` #schedule, every 250 ms while a filmed clip plays): with `prime.ts` the showcase is drawn before the scene starts, so the recording plays the whole 3 s window instead of starting partway in. Same work per second; the `idle-work` timer rule (at most 20) was already broken at d9ad2e8.

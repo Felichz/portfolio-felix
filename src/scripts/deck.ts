@@ -189,6 +189,7 @@ export function initDeck() {
   let acc = 0;
   let spent = false;
   let inner = false;
+  let dir = 0;
   // When something inside a section was just scrolled, reaching its edge never changes section
   // right away: the wheel has to rest for a moment first. Inner and section scrolling never compete.
   const INNER_REST = 900;
@@ -197,14 +198,26 @@ export function initDeck() {
     'wheel',
     (e) => {
       if (e.ctrlKey || !desktop.matches) return;
-      const now = performance.now();
-      if (now - last > 200) {
+      // When the input happened, not when it arrived: while the page is busy (a section coming in) the
+      // events wait and then come in a burst, and the wait read as the end of the gesture, so the rest of
+      // its inertia scrolled whatever was under the pointer.
+      const now = e.timeStamp;
+      // A gesture ends when the wheel rests, or turns the other way: a touchpad's inertia keeps sending
+      // events for a second or more after the fingers leave, never the other way, and a flick back
+      // while it runs is a new gesture.
+      const sign = Math.sign(e.deltaY);
+      if (now - last > 200 || (sign && dir && sign !== dir)) {
         acc = 0;
         spent = false;
         inner = false;
       }
       last = now;
+      if (sign) dir = sign;
       if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      // The rest of a gesture that already turned the section moves nothing else: its inertia scrolled
+      // whatever lay under the pointer in the new section (the showcase's list), which then had to scroll
+      // back before the page would turn back up.
+      if (spent) return void e.preventDefault();
       for (let el = e.target as HTMLElement | null; el && el !== stage; el = el.parentElement) {
         if (canScroll(el, e.deltaY)) {
           inner = true;

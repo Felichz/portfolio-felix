@@ -61,6 +61,20 @@ const applyMode = () => {
 };
 addEventListener('resize', applyMode);
 
+// A wheel over the stage itself, not its app (the plate is live but the app not shown yet, as it swaps
+// in under a gesture): the page's, as the app passes on its own (session.ts). Without this it was lost,
+// and a flick back up over the preview did nothing.
+addEventListener(
+  'wheel',
+  (e) => {
+    if (inWindow || e.ctrlKey) return;
+    e.preventDefault();
+    const k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1;
+    post({ k: 'wheel', dx: e.deltaX * k, dy: e.deltaY * k });
+  },
+  { passive: false },
+);
+
 const nextFrames = (n = 2) => new Promise<void>((r) => (n <= 1 ? requestAnimationFrame(() => r()) : requestAnimationFrame(() => void nextFrames(n - 1).then(r))));
 
 addEventListener('message', (e: MessageEvent<ToStage>) => {
